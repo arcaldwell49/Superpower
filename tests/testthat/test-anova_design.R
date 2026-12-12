@@ -49,7 +49,7 @@ test_that("errors", {
                "Variable 'design' does not match the length of the labelnames")
   expect_error(ANOVA_design("2w*2b", n = 100, mu = 1:4, sd = 1,
                             labelnames = c("W factor", "W 1", "W 2", "B factor", "B 1", "B 2")),
-               "unexpected symbol")
+               "Factor names must be syntactically valid")
 
 
   # inconsistent arguments
