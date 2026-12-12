@@ -448,7 +448,8 @@ test_that("factor names that are not plain R names are rejected", {
   ll <- setNames(list(c("a1", "a2"), c("b1", "b2")), c(bad_name, "B"))
   expect_error(ANOVA_design(design = "2b*2b", n = 20, mu = c(0, 0, 0, 0),
                             sd = 1, r = 0.5, label_list = ll, plot = FALSE),
-               "Factor names must be syntactically valid")
+               # the tempfile path may contain an underscore, caught by the older check
+               "Factor names must be syntactically valid|cannot contain an underscore")
   expect_false(file.exists(marker))
 
   # deprecated labelnames path
