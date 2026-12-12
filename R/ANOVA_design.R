@@ -156,6 +156,9 @@ ANOVA_design <- function(design, n, mu, sd, r = 0,
   if(factors == 2){factornames <- c(factornames1,factornames2)}
   if(factors == 3){factornames <- c(factornames1,factornames2,factornames3)}
   
+  #Factor names are pasted into the model formulas below; reject anything that is not a plain name
+  check_factor_names(factornames)
+  
   #Specify within/between factors in design: Factors that are within are 1, between 0
   design_factors <- strsplit(gsub("[^A-Za-z]","",design),"",fixed = TRUE)[[1]]
   design_factors <- as.numeric(design_factors == "w") #if within design, set value to 1, otherwise to 0

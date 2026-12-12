@@ -5,6 +5,13 @@ NEWS
 
 - Fix missing `rlang` import declaration (`@importFrom rlang .data`) needed
   for the `aes(.data[[]])` usage introduced in 0.2.4
+- Security fix: factor names (from `label_list` or `labelnames`) and
+  `emm_comp` were pasted into model formulas without validation, so text
+  such as `I(system("..."))` was evaluated as R code. `ANOVA_design()` now
+  requires factor names to be plain R names (a letter followed by letters,
+  numbers, or periods), and `ANOVA_exact()`, `ANOVA_exact2()`, and
+  `ANOVA_power()` require `emm_comp` to contain only design factor names
+  joined by `+`, `*`, `:`, or `|`. The Shiny apps validate the same inputs.
 
 # Superpower 0.2.4 – “Hindsight Lad”
 

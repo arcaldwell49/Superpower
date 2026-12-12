@@ -215,6 +215,7 @@ ANOVA_power <- function(design_result,
       emm_comp = as.character(frml2)[2]
     }
     
+    check_emm_comp(emm_comp, factornames)
     specs_formula <- as.formula(paste(contrast_type," ~ ",emm_comp))
     emm_result <- suppressMessages({emmeans(aov_result, 
                                             specs = specs_formula,

@@ -21,6 +21,29 @@ library(magrittr)
 library(dplyr)
 library(pander)
 # Functions -----
+# input validation --------
+# Factor names and emmeans comparisons typed by visitors end up in model
+# formulas, so only plain names are accepted before anything is built.
+valid_factor_names <- function(x) {
+  x <- as.character(x)
+  length(x) > 0 &&
+    all(!is.na(x) & grepl("^[A-Za-z][A-Za-z0-9.]*$", x) & x == make.names(x))
+}
+
+valid_emm_comp <- function(emm_comp, factornames) {
+  emm_comp <- as.character(emm_comp)
+  if (length(emm_comp) != 1 || is.na(emm_comp) ||
+      !grepl("^[A-Za-z0-9.|*+: ]+$", emm_comp)) {
+    return(FALSE)
+  }
+  terms <- strsplit(trimws(emm_comp), "[|*+: ]+")[[1]]
+  terms <- terms[nzchar(terms)]
+  length(terms) > 0 && all(terms %in% factornames)
+}
+
+name_msg <- "Factor names must start with a letter and contain only letters, numbers, or periods."
+emm_msg <- "Comparisons may only contain factor names separated by +, *, :, or |."
+
 Superpower_options(emm = TRUE,
                    verbose = FALSE,
                    plot = FALSE)
@@ -185,6 +208,9 @@ shiny_power <- function(design_result,
       emm_comp = as.character(frml2)[2]
     }
     
+    if (!valid_emm_comp(emm_comp, factornames)) {
+      stop(emm_msg)
+    }
     specs_formula <- as.formula(paste(contrast_type," ~ ",emm_comp))
     emm_result <- suppressMessages({emmeans(aov_result, 
                                             specs = specs_formula,
@@ -1166,6 +1192,10 @@ values$label_list <- reactive({
  })
 
   observeEvent(input$designBut, {
+    if (input$labelChoice == "yes" && !valid_factor_names(names(ll_list()))) {
+      showNotification(name_msg, type = "error")
+      return()
+    }
 
     values$design_result <- suppressWarnings(
       ANOVA_design(
@@ -1248,7 +1278,13 @@ values$label_list <- reactive({
     values$design_result$meansplot})
 
   #Runs EXACT simulation and saves result as reactive value
-  observeEvent(input$sim, {values$power_result <- shiny_power(values$design_result,
+  observeEvent(input$sim, {
+    if (input$emm == "yes" &&
+        !valid_emm_comp(input$emm_comp, values$design_result$factornames)) {
+      showNotification(emm_msg, type = "error")
+      return()
+    }
+    values$power_result <- shiny_power(values$design_result,
                                                               correction = input$correction,
                                                               p_adjust = input$padjust,
                                                               nsims = input$nsims,
