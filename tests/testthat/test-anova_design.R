@@ -49,7 +49,7 @@ test_that("errors", {
                "Variable 'design' does not match the length of the labelnames")
   expect_error(ANOVA_design("2w*2b", n = 100, mu = 1:4, sd = 1,
                             labelnames = c("W factor", "W 1", "W 2", "B factor", "B 1", "B 2")),
-               "unexpected symbol")
+               "Factor names must be syntactically valid")
 
 
   # inconsistent arguments
@@ -440,4 +440,35 @@ test_that("Other 3 way designs",{
   d <- ANOVA_design("2w*9b", n = 100, mu = 1:18, sd = 2, r = .65, plot = FALSE)
   
   expect_equal(d$r, 0.65)
+})
+
+test_that("factor names that are not plain R names are rejected", {
+  marker <- tempfile()
+  bad_name <- paste0("I(file.create('", marker, "'))")
+  ll <- setNames(list(c("a1", "a2"), c("b1", "b2")), c(bad_name, "B"))
+  expect_error(ANOVA_design(design = "2b*2b", n = 20, mu = c(0, 0, 0, 0),
+                            sd = 1, r = 0.5, label_list = ll, plot = FALSE),
+               # the tempfile path may contain an underscore, caught by the older check
+               "Factor names must be syntactically valid|cannot contain an underscore")
+  expect_false(file.exists(marker))
+
+  # deprecated labelnames path
+  expect_error(ANOVA_design(design = "2b", n = 20, mu = c(0, 0), sd = 1,
+                            labelnames = c("x(1)", "a1", "a2"), plot = FALSE),
+               "Factor names must be syntactically valid")
+  expect_error(ANOVA_design(design = "2b", n = 20, mu = c(0, 0), sd = 1,
+                            label_list = list(`my factor` = c("a1", "a2")),
+                            plot = FALSE),
+               "Factor names must be syntactically valid")
+  expect_error(ANOVA_design(design = "2b", n = 20, mu = c(0, 0), sd = 1,
+                            label_list = list(`TRUE` = c("a1", "a2")),
+                            plot = FALSE),
+               "Factor names must be syntactically valid")
+
+  # ordinary names still work, and level names are unrestricted
+  d <- ANOVA_design(design = "2b*2w", n = 20, mu = c(0, 0, 0, 0), sd = 1,
+                    label_list = list(condition.1 = c("low (x)", "high"),
+                                      Time = c("pre", "post")),
+                    plot = FALSE)
+  expect_equal(d$factornames, c("condition.1", "Time"))
 })

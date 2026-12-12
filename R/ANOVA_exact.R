@@ -279,6 +279,7 @@ ANOVA_exact <- function(design_result,
       emm_comp = as.character(frml2)[2]
     }
 
+    check_emm_comp(emm_comp, factornames)
     specs_formula <- as.formula(paste(contrast_type," ~ ",emm_comp))
     emm_result <- suppressMessages({emmeans(aov_result, 
                           specs = specs_formula,
@@ -530,6 +531,7 @@ ANOVA_exact2 <- function(design_result,
       emm_comp = as.character(frml2)[2]
     }
     
+    check_emm_comp(emm_comp, factornames)
     specs_formula <- as.formula(paste(contrast_type," ~ ",emm_comp))
     emm_result_DF <- suppressMessages({emmeans(aov_result_df, 
                                                specs = specs_formula,
@@ -653,6 +655,7 @@ ANOVA_exact2 <- function(design_result,
       emm_comp = as.character(frml2)[2]
     }
     
+    check_emm_comp(emm_comp, factornames)
     specs_formula <- as.formula(paste(contrast_type," ~ ",emm_comp))
     emm_result <- suppressMessages({emmeans(aov_result, 
                                             specs = specs_formula,

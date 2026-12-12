@@ -527,3 +527,27 @@ test_that("check lambda and verbose",{
   test = hush(print(res))
   
 })
+
+test_that("emm_comp only accepts factor names", {
+  marker <- tempfile()
+  design_result <- ANOVA_design("2b*2b", sd = 1, n = 20, plot = FALSE,
+                                mu = c(0, 0, 0, 1))
+  bad_comp <- paste0("a | I(file.create('", marker, "'))")
+  expect_error(ANOVA_exact(design_result, verbose = FALSE, emm = TRUE,
+                           emm_comp = bad_comp),
+               "emm_comp may only contain")
+  expect_error(ANOVA_exact2(design_result, verbose = FALSE, emm = TRUE,
+                            emm_comp = bad_comp),
+               "emm_comp may only contain")
+  expect_error(ANOVA_power(design_result, verbose = FALSE, emm = TRUE,
+                           nsims = 10, emm_comp = bad_comp),
+               "emm_comp may only contain")
+  expect_error(ANOVA_exact(design_result, verbose = FALSE, emm = TRUE,
+                           emm_comp = "a | other"),
+               "emm_comp may only reference")
+  expect_false(file.exists(marker))
+
+  expect_s3_class(ANOVA_exact(design_result, verbose = FALSE, emm = TRUE,
+                              emm_comp = "a * b"),
+                  "sim_result")
+})
