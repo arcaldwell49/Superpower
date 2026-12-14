@@ -54,7 +54,9 @@ Returns dataframe with simulation data (power and effect sizes!), anova results 
 \describe{
   \item{\code{"dataframe"}}{A dataframe of the simulation result.}
   \item{\code{"aov_result"}}{\code{aov} object returned from \link[afex]{aov_car}.}
-  \item{\code{"main_result"}}{The power analysis results for ANOVA level effects.}
+  \item{\code{"main_results"}}{Power and effect sizes for ANOVA effects. The \code{cohen_f}
+  column reports Cohen's f(U) for within-subject effects and interactions involving
+  a within-subject factor, and Cohen's f for between-subject effects.}
   \item{\code{"pc_results"}}{The power analysis results for the pairwise (t-test) comparisons.}
   \item{\code{"emm_results"}}{The power analysis results of the pairwise comparison results.}
   \item{\code{"manova_results"}}{Default is "NULL". If a within-subjects factor is included, then the power of the multivariate (i.e. MANOVA) analyses will be provided.}

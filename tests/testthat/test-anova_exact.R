@@ -1,5 +1,27 @@
 context("test-anova_exact")
 
+test_that("exact ANOVA output identifies f(U) for within-subject effects", {
+  mixed <- ANOVA_design(
+    "2w*2b",
+    n = 20,
+    mu = c(-0.2, 0.2, 0.2, -0.2),
+    sd = 1,
+    r = 0.5,
+    plot = FALSE
+  )
+  note <- "Cohen's f(U) for within-subject effects"
+
+  for (analyze in list(ANOVA_exact, ANOVA_exact2)) {
+    expect_output(result <- analyze(mixed, verbose = TRUE), note, fixed = TRUE)
+    expect_output(print(result), note, fixed = TRUE)
+  }
+
+  between <- ANOVA_design("2b", n = 20, mu = c(0, 0.2), sd = 1, plot = FALSE)
+  output <- capture.output(result <- ANOVA_exact(between, verbose = TRUE))
+  expect_false(any(grepl(note, output, fixed = TRUE)))
+  expect_false(any(grepl(note, capture.output(print(result)), fixed = TRUE)))
+})
+
 
 # error messages
 test_that("error messages", {

@@ -26,9 +26,7 @@
 
 print.sim_result <- function(x,...){
   if (x$method == "ANOVA_exact" || x$method == "ANOVA_exact2") {
-    cat("Power and Effect sizes for ANOVA tests")
-    cat("\n")
-    print(round(x$main_results, 4))
+    print_exact_anova_table(x$main_results, !is.null(x$manova_results))
     cat("\n")
     cat("Power and Effect sizes for pairwise comparisons (t-tests)")
     cat("\n")
@@ -58,6 +56,18 @@ print.sim_result <- function(x,...){
 
   }
 }
+
+print_exact_anova_table <- function(main_results, has_within) {
+  cat("Power and Effect sizes for ANOVA tests\n")
+  print(round(main_results, 4))
+  if (has_within) {
+    cat(
+      "cohen_f is Cohen's f(U) for within-subject effects and",
+      "interactions involving a within-subject factor.\n"
+    )
+  }
+}
+
 
 #' @rdname sim_result-methods
 #' @method plot sim_result
