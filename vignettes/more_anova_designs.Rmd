@@ -379,6 +379,74 @@ ANOVA_exact2(design_result,
             emm = TRUE)
 ```
 
+### Checking a reported effect size in a mixed design
+
+To check a reported power calculation, identify the effect being tested, how the original analysis defined Cohen's $f$, and what it assumed about the repeated measures. The within-person correlation is a separate input to `ANOVA_design()`. The [mixed ANOVA chapter](https://aaroncaldwell.us/SuperpowerBook/mixed-anova.html) shows how these assumptions affect comparisons with G*Power.
+
+Suppose a report gives $f = 0.27$ for a group-by-time interaction with 52 participants. In a balanced two-group design, set `n = 26` because each group contains 26 people and each person contributes two measurements. For illustration, use a standard deviation of 1 at both time points. Set the mean to zero at baseline in both groups and let only the treatment mean change at follow-up.
+
+The example uses three assumptions for the correlation between measurements from the same person. Within each scenario, find the treatment change that matches the interaction's `cohen_f` in `ANOVA_exact2()`. The resulting change is expressed on the outcome scale.
+
+```{r mixed-interaction-effect-size}
+mixed_interaction <- function(change, correlation, n_per_group = 26) {
+  design <- ANOVA_design(
+    design = "2b*2w",
+    n = n_per_group,
+    mu = c(0, 0, 0, change),
+    sd = 1,
+    r = correlation,
+    label_list = list(
+      group = c("control", "treatment"),
+      time = c("baseline", "followup")
+    ),
+    plot = FALSE
+  )
+  result <- ANOVA_exact2(
+    design,
+    alpha_level = 0.05,
+    verbose = FALSE,
+    liberal_lambda = FALSE
+  )
+  result$main_results["group:time", c("cohen_f", "power")]
+}
+
+reported_f <- 0.27
+correlations <- c(0.2, 0.5, 0.8)
+scenarios <- lapply(correlations, function(correlation) {
+  implied_change <- uniroot(
+    function(change) mixed_interaction(change, correlation)$cohen_f - reported_f,
+    interval = c(0.01, 2),
+    tol = 1e-8
+  )$root
+  data.frame(
+    correlation = correlation,
+    implied_change = implied_change,
+    power_percent = mixed_interaction(implied_change, correlation)$power
+  )
+})
+knitr::kable(do.call(rbind, scenarios), digits = 3)
+```
+
+The same target $f$ gives a different change in each row. Use prior measurements or pilot data to judge which changes and correlations are plausible. The power estimates show what 52 participants would give under the stated effect-size convention.
+
+To plan sample size under this same effect-size convention, use `power.ftest()` for the interaction. In this balanced design, it has one numerator degree of freedom and $2n - 2$ denominator degrees of freedom, where $n$ is the group size. The code finds the first group size in the grid with at least 80% power.
+
+```{r mixed-interaction-sample-size}
+group_sizes <- 2:100
+power_percent <- vapply(group_sizes, function(n) {
+  power.ftest(
+    num_df = 1,
+    den_df = 2 * n - 2,
+    cohen_f = reported_f,
+    alpha_level = 0.05,
+    liberal_lambda = FALSE
+  )$power
+}, numeric(1))
+
+required_n <- group_sizes[which(power_percent >= 80)[1]]
+c(per_group = required_n, total = 2 * required_n)
+```
+
 ## Two-way ANOVA, between participants Design
 
 The effect size for interactions in factorial designs depends on the pattern of means.
